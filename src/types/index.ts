@@ -1,662 +1,617 @@
-// Domain Data Model for AIEngine Systems Platform
+// --- Legacy Backwards Compatibility Types ---
+export type ModelType = string;
+export type ModelFramework = string;
 
-export type ModelType = 
-  | 'text-classification'
-  | 'sentiment-analysis'
-  | 'intent-detection'
-  | 'spam-filter'
-  | 'code-vulnerability'
-  | 'regression'
-  | 'recommendation'
-  | 'anomaly-detection'
-  | 'rag-generator';
-
-export type ModelFramework = 'PyTorch' | 'TensorFlow' | 'ONNX' | 'Scikit-Learn' | 'XGBoost' | 'HuggingFace' | 'NativeSim';
-
-export type ModelStatus = 'Draft' | 'Training' | 'Ready' | 'Deployed' | 'Archived' | 'Failed';
-
-export interface Hyperparameters {
-  learningRate: number;
-  batchSize: number;
-  epochs: number;
-  optimizer: 'adam' | 'adamw' | 'sgd' | 'rmsprop';
-  weightDecay?: number;
-  dropout?: number;
-  maxSeqLength?: number;
-}
-
-export interface ModelMetrics {
-  accuracy: number;
-  precision: number;
-  recall: number;
-  f1Score: number;
-  rocAuc?: number;
-  mae?: number;
-  mse?: number;
-  rmse?: number;
-  logLoss?: number;
-  latencyMs: number;
-  throughputRps: number;
-}
-
-export interface ConfusionMatrix {
-  labels: string[];
-  matrix: number[][]; // rows: actual, cols: predicted
-}
-
-export interface FeatureImportance {
-  feature: string;
-  importance: number;
-}
-
-export interface ModelVersion {
-  id: string;
-  modelId: string;
-  version: string;
-  description: string;
-  framework: ModelFramework;
-  sizeMb: number;
-  parametersCount: string;
-  metrics: ModelMetrics;
-  hyperparameters: Hyperparameters;
-  confusionMatrix?: ConfusionMatrix;
-  featureImportances?: FeatureImportance[];
-  datasetId: string;
-  datasetVersion: string;
-  status: ModelStatus;
-  createdAt: string;
-  createdById: string;
+export interface AlertRule {
+  [key: string]: any;
 }
 
 export interface AIModel {
-  id: string;
-  name: string;
-  description: string;
-  type: ModelType;
-  ownerId: string;
-  ownerName: string;
-  currentVersion: string;
-  versions: ModelVersion[];
-  tags: string[];
-  status: ModelStatus;
-  deploymentEndpointId?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-// Datasets
-export interface FeatureStats {
-  name: string;
-  type: 'string' | 'number' | 'boolean' | 'categorical';
-  missingPercentage: number;
-  uniqueValues: number;
-  min?: number;
-  max?: number;
-  mean?: number;
-  median?: number;
-  stdDev?: number;
-}
-
-export interface DataQuality {
-  completeness: number; // percentage
-  uniqueness: number;
-  validity: number;
-  consistency: number;
-  overallScore: number;
-}
-
-export interface DataRecord {
-  id: string;
-  datasetId: string;
-  features: Record<string, string | number | boolean | null>;
-  label?: string | number;
-  split: 'train' | 'validation' | 'test';
-}
-
-export interface DatasetVersion {
-  id: string;
-  datasetId: string;
-  version: string;
-  recordsCount: number;
-  sizeMb: number;
-  splitRatio: { train: number; validation: number; test: number };
-  featureStats: FeatureStats[];
-  quality: DataQuality;
-  createdAt: string;
+  [key: string]: any;
 }
 
 export interface Dataset {
-  id: string;
-  name: string;
-  description: string;
-  type: 'structured' | 'unstructured' | 'text' | 'tabular';
-  totalRecords: number;
-  currentVersion: string;
-  versions: DatasetVersion[];
-  tags: string[];
-  ownerName: string;
-  createdAt: string;
-  updatedAt: string;
+  [key: string]: any;
 }
 
-// Data Pipelines
-export interface PipelineNode {
-  id: string;
-  type: 'source' | 'validation' | 'cleaning' | 'transformation' | 'feature-engineering' | 'split' | 'export';
-  label: string;
-  config: Record<string, any>;
-  position: { x: number; y: number };
+export interface DeploymentEndpoint {
+  [key: string]: any;
 }
 
-export interface PipelineConnection {
-  id: string;
-  sourceNodeId: string;
-  targetNodeId: string;
-}
-
-export interface PipelineRunStep {
-  nodeId: string;
-  nodeLabel: string;
-  status: 'pending' | 'running' | 'completed' | 'failed';
-  durationMs: number;
-  rowsProcessed: number;
-  logs: string[];
-}
-
-export interface PipelineRun {
-  id: string;
-  pipelineId: string;
-  status: 'running' | 'completed' | 'failed';
-  startedAt: string;
-  finishedAt?: string;
-  durationMs?: number;
-  steps: PipelineRunStep[];
-  outputDatasetVersion?: string;
-}
-
-export interface DataPipeline {
-  id: string;
-  name: string;
-  description: string;
-  nodes: PipelineNode[];
-  connections: PipelineConnection[];
-  lastRunStatus?: 'completed' | 'failed' | 'running';
-  lastRunAt?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-// Experiments
 export interface ExperimentRun {
-  id: string;
-  experimentId: string;
-  runNumber: number;
-  name: string;
-  modelId: string;
-  modelVersion: string;
-  datasetId: string;
-  parameters: Record<string, number | string | boolean>;
-  metrics: ModelMetrics;
-  status: 'queued' | 'running' | 'completed' | 'failed';
-  durationSeconds: number;
-  createdAt: string;
+  [key: string]: any;
 }
 
-export interface Experiment {
-  id: string;
-  name: string;
-  description: string;
-  projectId: string;
-  runs: ExperimentRun[];
-  bestRunId?: string;
-  createdAt: string;
-  updatedAt: string;
+export interface FeatureFlag {
+  [key: string]: any;
 }
 
-// Training Simulator
-export interface TrainingEpoch {
-  epoch: number;
-  loss: number;
-  accuracy: number;
-  valLoss: number;
-  valAccuracy: number;
-  durationMs: number;
-}
-
-export interface TrainingSimJob {
-  id: string;
-  modelName: string;
-  modelType: ModelType;
-  datasetName: string;
-  hyperparameters: Hyperparameters;
-  currentEpoch: number;
-  totalEpochs: number;
-  status: 'idle' | 'training' | 'completed' | 'paused' | 'failed';
-  history: TrainingEpoch[];
-  startedAt?: string;
-  completedAt?: string;
-}
-
-// Model Evaluation
-export interface EvaluationSlice {
-  sliceName: string;
-  sampleCount: number;
-  accuracy: number;
-  precision: number;
-  recall: number;
-  f1Score: number;
-}
-
-export interface EvaluationReport {
-  id: string;
-  modelId: string;
-  modelVersion: string;
-  datasetId: string;
-  datasetVersion: string;
-  overallMetrics: ModelMetrics;
-  confusionMatrix: ConfusionMatrix;
-  slices: EvaluationSlice[];
-  rocCurveData: { fpr: number; tpr: number }[];
-  evaluatedAt: string;
-  evaluatedBy: string;
-}
-
-// Prompts & Prompt Playground
-export interface PromptVersion {
-  id: string;
-  promptId: string;
-  version: string;
-  systemPrompt: string;
-  userTemplate: string;
-  variables: string[];
-  temperature: number;
-  topP: number;
-  maxTokens: number;
-  performanceScore?: number;
-  createdAt: string;
-}
-
-export interface PromptTemplate {
-  id: string;
-  name: string;
-  description: string;
-  category: 'classification' | 'summarization' | 'rag' | 'agent-system' | 'guardrail' | 'extraction';
-  currentVersion: string;
-  versions: PromptVersion[];
-  tags: string[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-// AI Agents
-export interface AgentTool {
-  id: string;
-  name: string;
-  description: string;
-  category: 'calculator' | 'search' | 'database' | 'file-reader' | 'code-sandbox' | 'text-analyzer' | 'weather';
-  parametersSchema: Record<string, string>;
-  isSimulated: true;
-}
-
-export interface AgentExecutionStep {
-  stepNumber: number;
-  type: 'planning' | 'tool-call' | 'retrieval' | 'guardrail-check' | 'final-response';
-  title: string;
-  details: string;
-  durationMs: number;
-  toolInput?: any;
-  toolOutput?: any;
-}
-
-export interface Agent {
-  id: string;
-  name: string;
-  description: string;
-  modelId: string;
-  systemInstructions: string;
-  tools: AgentTool[];
-  memoryType: 'short-term' | 'buffer-window' | 'vector-backed';
-  guardrailIds: string[];
-  status: 'Draft' | 'Testing' | 'Active' | 'Paused' | 'Archived';
-  version: string;
-  executionCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-// AI Workflows
-export type WorkflowNodeType = 
-  | 'trigger'
-  | 'model'
-  | 'prompt'
-  | 'agent'
-  | 'tool'
-  | 'rag'
-  | 'condition'
-  | 'router'
-  | 'guardrail'
-  | 'human-approval'
-  | 'output';
-
-export interface WorkflowNode {
-  id: string;
-  type: WorkflowNodeType;
-  label: string;
-  config: Record<string, any>;
-  position: { x: number; y: number };
-}
-
-export interface WorkflowConnection {
-  id: string;
-  sourceNodeId: string;
-  targetNodeId: string;
-  conditionLabel?: string;
-}
-
-export interface WorkflowRunStep {
-  nodeId: string;
-  nodeType: WorkflowNodeType;
-  nodeLabel: string;
-  input: any;
-  output: any;
-  status: 'success' | 'failed' | 'skipped';
-  durationMs: number;
-}
-
-export interface WorkflowRun {
-  id: string;
-  workflowId: string;
-  status: 'running' | 'completed' | 'failed';
-  startedAt: string;
-  finishedAt?: string;
-  totalDurationMs?: number;
-  steps: WorkflowRunStep[];
-}
-
-export interface AIWorkflow {
-  id: string;
-  name: string;
-  description: string;
-  nodes: WorkflowNode[];
-  connections: WorkflowConnection[];
-  status: 'Active' | 'Draft' | 'Paused';
-  runsCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-// Knowledge Base & RAG & Vector Store
-export interface DocumentChunk {
-  id: string;
-  documentId: string;
-  chunkIndex: number;
-  content: string;
-  tokensCount: number;
-  vector: number[];
+export interface GuardrailRule {
+  [key: string]: any;
 }
 
 export interface KnowledgeDocument {
+  [key: string]: any;
+}
+
+export interface InferenceResult {
+  [key: string]: any;
+}
+
+export interface Agent {
+  [key: string]: any;
+}
+
+export interface AgentExecutionStep {
+  [key: string]: any;
+}
+
+export interface AgentTool {
+  [key: string]: any;
+}
+
+export interface CostRecord {
+  [key: string]: any;
+}
+
+export interface SafetyEvent {
+  [key: string]: any;
+}
+
+export interface DocumentChunk {
   id: string;
-  collectionId: string;
-  title: string;
-  category: string;
-  fileSizeKb: number;
-  chunkCount: number;
+  documentId?: string;
+  text?: string;
   content: string;
-  tags: string[];
-  createdAt: string;
-}
-
-export interface KnowledgeCollection {
-  id: string;
-  name: string;
-  description: string;
-  documentCount: number;
-  totalChunks: number;
-  createdAt: string;
-}
-
-export interface RAGSearchQuery {
-  query: string;
-  topK: number;
-  minSimilarity: number;
-  collectionId?: string;
+  embedding?: number[];
+  vector: number[];
+  chunkIndex?: number;
+  tokensCount?: number;
+  [key: string]: any;
 }
 
 export interface RAGSearchResult {
   chunk: DocumentChunk;
-  documentTitle: string;
+  score?: number;
   similarityScore: number;
-  snippet: string;
+  documentTitle: string;
+  snippet?: any;
+  [key: string]: any;
 }
 
 export interface RAGPipelineRun {
   query: string;
+  results?: RAGSearchResult[];
   retrievedChunks: RAGSearchResult[];
-  assembledPrompt: string;
-  generatedResponse: string;
+  answer?: string;
+  generatedResponse?: string;
+  assembledPrompt?: string;
   latencyMs: number;
+  [key: string]: any;
 }
 
-// Deployments & Endpoints
-export type DeploymentStatus = 'Pending' | 'Building' | 'Deploying' | 'Healthy' | 'Failed' | 'Rolling Back';
-
-export interface DeploymentEndpoint {
-  id: string;
-  name: string;
-  modelId: string;
-  modelVersion: string;
-  environment: 'production' | 'staging' | 'development';
-  path: string; // e.g. /demo/models/sentiment/predict
-  status: DeploymentStatus;
-  replicas: number;
-  targetCpuPct: number;
-  targetMemoryMb: number;
-  avgLatencyMs: number;
-  requestsCount: number;
-  errorRatePct: number;
-  deployedAt: string;
-}
-
-export type InferenceResult = InferenceRequest;
-
-export interface InferenceRequest {
-  id: string;
-  endpointId: string;
-  modelId: string;
-  modelVersion: string;
-  input: any;
-  output: any;
-  confidence: number;
-  latencyMs: number;
-  timestamp: string;
-  status: '200 OK' | '400 Bad Request' | '422 Guardrail Violation' | '500 Internal Error';
-  guardrailPassed: boolean;
-}
-
-// Observability: Monitoring, Logs, Traces, Alerts
 export interface LogEntry {
-  id: string;
-  timestamp: string;
-  severity: 'INFO' | 'WARN' | 'ERROR' | 'DEBUG';
-  modelId?: string;
-  endpointId?: string;
-  requestId?: string;
-  traceId?: string;
-  message: string;
-  context?: Record<string, any>;
+  [key: string]: any;
 }
 
 export interface TraceSpan {
-  id: string;
-  traceId: string;
-  name: string;
-  component: 'router' | 'prompt-eval' | 'model-inference' | 'vector-search' | 'guardrail' | 'tool-execution';
-  durationMs: number;
-  status: 'ok' | 'error';
-  inputData: any;
-  outputData: any;
-  startedAt: string;
+  [key: string]: any;
 }
 
 export interface AITrace {
-  id: string;
-  requestId: string;
-  modelId: string;
-  totalDurationMs: number;
-  timestamp: string;
-  status: 'completed' | 'failed';
-  spans: TraceSpan[];
+  [key: string]: any;
 }
 
-export interface AlertRule {
+export interface Hyperparameters {
+  [key: string]: any;
+}
+
+export interface TrainingEpoch {
+  epoch: number;
+  loss: number;
+  valLoss?: number;
+  accuracy?: number;
+  valAccuracy: number;
+  durationMs?: number;
+  [key: string]: any;
+}
+
+export interface TrainingSimJob {
+  [key: string]: any;
+}
+
+export interface PromptTemplate {
+  [key: string]: any;
+}
+
+// GameFlow — Core Domain Data Models & Interfaces
+export type GameGenre = 'RPG' | 'Platformer' | 'Strategy' | 'Shooter' | 'Adventure' | 'Simulation' | 'Puzzle' | 'Horror' | 'Racing' | 'Survival';
+export type GamePlatform = 'PC' | 'Console' | 'Mobile' | 'Web' | 'VR' | 'Cross-Platform';
+export type VisualStyle = 'Pixel Art' | 'Low Poly 3D' | 'Hand Drawn 2D' | 'Stylized 3D' | 'Realistic 3D' | 'Voxel';
+export type ItemRarity = 'Common' | 'Uncommon' | 'Rare' | 'Epic' | 'Legendary';
+export type SeverityLevel = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+export type BugStatus = 'Open' | 'Investigating' | 'In Progress' | 'Fixed' | 'Verified' | 'Closed';
+export type BuildStatus = 'Queued' | 'Validating' | 'Compiling' | 'Packaging' | 'Success' | 'Failed';
+
+// 1. Project Entity
+export interface GameProject {
   id: string;
   name: string;
-  metric: 'latency_p95' | 'error_rate' | 'accuracy_drop' | 'data_drift' | 'guardrail_violations' | 'request_volume';
-  condition: '>' | '<' | '>=';
-  threshold: number;
-  durationWindow: string; // e.g. 5m
-  status: 'active' | 'triggered' | 'disabled';
-  lastTriggeredAt?: string;
-  severity: 'low' | 'medium' | 'high' | 'critical';
-}
-
-export interface AlertEvent {
-  id: string;
-  ruleId: string;
-  ruleName: string;
-  severity: 'low' | 'medium' | 'high' | 'critical';
-  message: string;
-  currentValue: number;
-  threshold: number;
-  triggeredAt: string;
-  resolved: boolean;
-}
-
-// AI Safety, Guardrails & Security
-export interface GuardrailRule {
-  id: string;
-  name: string;
-  type: 'pii-detection' | 'prompt-injection' | 'toxicity-filter' | 'length-limit' | 'forbidden-topics' | 'json-validator';
-  action: 'block' | 'flag' | 'mask';
-  config: Record<string, any>;
-  enabled: boolean;
-}
-
-export interface SafetyEvent {
-  id: string;
-  timestamp: string;
-  source: 'input-guardrail' | 'output-guardrail' | 'security-scanner';
-  category: 'PII' | 'Prompt Injection' | 'Toxic Content' | 'Schema Mismatch' | 'Forbidden Topic';
-  inputSnippet: string;
-  ruleTriggered: string;
-  actionTaken: 'Blocked' | 'Flagged' | 'Masked';
-  severity: 'low' | 'medium' | 'high';
-}
-
-// A/B Testing & Feature Flags
-export interface ExperimentVariant {
-  id: string;
-  name: string; // Variant A, Variant B
-  modelVersion: string;
-  promptVersion?: string;
-  trafficPercentage: number;
-  requestsCount: number;
-  avgLatencyMs: number;
-  accuracyScore: number;
-  userSatisfactionScore: number;
-}
-
-export interface ABTestExperiment {
-  id: string;
-  name: string;
+  tagline: string;
   description: string;
-  modelId: string;
-  status: 'draft' | 'running' | 'concluded';
-  variants: ExperimentVariant[];
-  winnerVariantId?: string;
-  startedAt?: string;
-  endedAt?: string;
+  genre: GameGenre;
+  platform: GamePlatform;
+  visualStyle: VisualStyle;
+  version: string;
+  status: 'Prototype' | 'Alpha' | 'Beta' | 'Production' | 'Archived';
+  createdAt: string;
+  updatedAt: string;
+  scenesCount: number;
+  assetsCount: number;
+  npcsCount: number;
+  questsCount: number;
+  bugsCount: number;
+  buildHealthScore: number;
+  activePlaytestsCount: number;
+  author: string;
 }
 
-export interface FeatureFlag {
+// 2. Scene & Scene Object Entities
+export interface SceneTransform {
+  x: number;
+  y: number;
+  z?: number;
+  rotation: number;
+  scaleX: number;
+  scaleY: number;
+}
+
+export interface SceneObject {
   id: string;
-  key: string;
+  sceneId: string;
   name: string;
-  description: string;
-  enabled: boolean;
-  rolloutPercentage: number;
-  targetEnvironments: ('production' | 'staging' | 'development')[];
+  type: 'Player' | 'NPC' | 'Enemy' | 'Terrain' | 'Prop' | 'Light' | 'Trigger' | 'Camera' | 'AudioSource';
+  layer: string;
+  visible: boolean;
+  locked: boolean;
+  transform: SceneTransform;
+  colorHex: string;
+  icon: string;
+  components: string[];
+  properties: Record<string, any>;
+}
+
+export interface Scene {
+  id: string;
+  projectId: string;
+  name: string;
+  isMainScene: boolean;
+  environmentType: 'Overworld' | 'Dungeon' | 'Town' | 'Interior' | 'Space' | 'Cybercity';
+  ambientColor: string;
+  gravity: number;
+  objects: SceneObject[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 3. Procedural World & Biome Entities
+export interface BiomeConfig {
+  id: string;
+  name: string;
+  colorHex: string;
+  elevationMin: number;
+  elevationMax: number;
+  moistureMin: number;
+  moistureMax: number;
+  spawnDensity: number;
+  terrainType: 'Grassland' | 'Desert' | 'Tundra' | 'Forest' | 'Mountains' | 'Ocean' | 'Swamp' | 'Volcanic';
+}
+
+export interface WorldMapTile {
+  x: number;
+  y: number;
+  elevation: number;
+  moisture: number;
+  biome: string;
+  hasStructure: boolean;
+  structureName?: string;
+  poiType?: 'Village' | 'Dungeon' | 'Ruins' | 'Shrine' | 'Camp';
+}
+
+export interface WorldMap {
+  id: string;
+  projectId: string;
+  name: string;
+  seed: number;
+  width: number;
+  height: number;
+  scale: number;
+  octaves: number;
+  persistence: number;
+  biomes: BiomeConfig[];
+  tiles: WorldMapTile[];
   createdAt: string;
 }
 
-// Cost & Usage Analytics
-export interface CostRecord {
+// 4. Level Tile & Designer Entities
+export interface LevelTile {
+  x: number;
+  y: number;
+  tileType: 'Empty' | 'Floor' | 'Wall' | 'Water' | 'Door' | 'Spawn' | 'Exit' | 'Hazard' | 'Chest';
+  layer: number;
+  passable: boolean;
+  triggerId?: string;
+}
+
+export interface GameLevel {
   id: string;
-  date: string;
-  modelId: string;
-  modelName: string;
-  requestsCount: number;
-  tokenCount: number;
-  computeHours: number;
-  estimatedCostUsd: number;
+  projectId: string;
+  name: string;
+  gridWidth: number;
+  gridHeight: number;
+  tileSize: number;
+  tiles: LevelTile[];
+  spawnPoint: { x: number; y: number };
+  checkpointCount: number;
+  collectiblesCount: number;
 }
 
-export interface UsageRecord {
-  date: string;
-  requests: number;
-  tokens: number;
-  p95LatencyMs: number;
-  errorRatePct: number;
+// 5. Character & NPC Entities
+export interface CharacterStats {
+  health: number;
+  maxHealth: number;
+  mana: number;
+  maxMana: number;
+  strength: number;
+  defense: number;
+  speed: number;
+  critChancePct: number;
+  level: number;
+  experience: number;
 }
 
-// AI Projects & Teams
-export interface AIProject {
+export interface GameCharacter {
+  id: string;
+  projectId: string;
+  name: string;
+  characterClass: 'Warrior' | 'Mage' | 'Rogue' | 'Paladin' | 'Ranger' | 'Necromancer' | 'CyberHacker';
+  faction: string;
+  stats: CharacterStats;
+  equippedItems: { slot: string; itemId: string }[];
+  skills: string[];
+  avatarColor: string;
+}
+
+export interface NPC {
+  id: string;
+  projectId: string;
+  name: string;
+  role: 'Merchant' | 'Quest Giver' | 'Guard' | 'Villager' | 'Boss' | 'Companion' | 'Trainer';
+  faction: string;
+  personalityTrait: string;
+  motivation: string;
+  dialogueStyle: string;
+  behaviorTreeId?: string;
+  defaultLocation: string;
+  schedule: { time: string; activity: string; location: string }[];
+  dialogueTreeId?: string;
+}
+
+// 6. Visual Behavior Tree Entities
+export type BehaviorNodeType = 'Selector' | 'Sequence' | 'Condition' | 'Action' | 'Inverter' | 'Repeater';
+
+export interface BehaviorNode {
   id: string;
   name: string;
-  slug: string;
+  type: BehaviorNodeType;
+  actionType?: 'Idle' | 'Patrol' | 'Follow' | 'Flee' | 'Attack' | 'Trade' | 'Talk' | 'Investigate' | 'Sleep' | 'Wander';
+  conditionExpression?: string;
+  x: number;
+  y: number;
+  childrenIds: string[];
+  status?: 'IDLE' | 'RUNNING' | 'SUCCESS' | 'FAILURE';
+}
+
+export interface NPCBehaviorTree {
+  id: string;
+  projectId: string;
+  name: string;
+  rootNodeId: string;
+  nodes: BehaviorNode[];
+}
+
+// 7. Dialogue Tree Entities
+export interface DialogueOption {
+  id: string;
+  text: string;
+  targetNodeId: string;
+  conditionRequiredFlag?: string;
+  mutationSetFlag?: string;
+}
+
+export interface DialogueNode {
+  id: string;
+  speaker: string;
+  emotion: 'Neutral' | 'Happy' | 'Angry' | 'Sad' | 'Surprised' | 'Suspicious' | 'Threatening';
+  text: string;
+  x: number;
+  y: number;
+  options: DialogueOption[];
+  isEndNode?: boolean;
+}
+
+export interface DialogueGraph {
+  id: string;
+  projectId: string;
+  npcId?: string;
+  title: string;
+  rootNodeId: string;
+  nodes: DialogueNode[];
+}
+
+// 8. Quest System Entities
+export interface QuestObjective {
+  id: string;
   description: string;
-  modelsCount: number;
-  datasetsCount: number;
-  agentsCount: number;
-  deploymentsCount: number;
-  teamMembersCount: number;
+  type: 'Kill' | 'Fetch' | 'Talk' | 'Explore' | 'Escort' | 'Puzzle';
+  targetCount: number;
+  currentCount: number;
+  isCompleted: boolean;
+}
+
+export interface GameQuest {
+  id: string;
+  projectId: string;
+  title: string;
+  description: string;
+  questType: 'Main' | 'Side' | 'Faction' | 'Daily' | 'Bounty';
+  giverNpcId: string;
+  difficulty: 'Easy' | 'Normal' | 'Hard' | 'Nightmare';
+  objectives: QuestObjective[];
+  rewardXp: number;
+  rewardGold: number;
+  rewardItems: string[];
+  status: 'Not Started' | 'In Progress' | 'Completed' | 'Failed';
+  prerequisiteQuestIds: string[];
+}
+
+// 9. Items & Inventory Entities
+export interface GameItem {
+  id: string;
+  projectId: string;
+  name: string;
+  category: 'Weapon' | 'Armor' | 'Consumable' | 'Material' | 'QuestItem' | 'Accessory';
+  rarity: ItemRarity;
+  description: string;
+  valueGold: number;
+  weightKg: number;
+  statsBonus: {
+    damage?: number;
+    defense?: number;
+    healthRestore?: number;
+    speed?: number;
+    critPct?: number;
+  };
+  icon: string;
+  stackable: boolean;
+  maxStack: number;
+}
+
+export interface InventorySlot {
+  slotIndex: number;
+  item: GameItem;
+  quantity: number;
+}
+
+// 10. Combat Simulation Entities
+export interface CombatParticipant {
+  id: string;
+  name: string;
+  isPlayer: boolean;
+  health: number;
+  maxHealth: number;
+  attackPower: number;
+  defensePower: number;
+  speed: number;
+  statusEffects: { name: string; durationTurns: number; damagePerTurn: number }[];
+}
+
+export interface CombatEventLog {
+  turn: number;
+  timestamp: string;
+  actorName: string;
+  targetName: string;
+  actionName: string;
+  damageDealt: number;
+  isCritical: boolean;
+  isBlocked: boolean;
+  resultMessage: string;
+}
+
+// 11. Skill Tree Entities
+export interface SkillNode {
+  id: string;
+  name: string;
+  description: string;
+  tier: number;
+  manaCost: number;
+  cooldownSeconds: number;
+  effectType: 'Damage' | 'Heal' | 'Buff' | 'Debuff' | 'Passive';
+  effectMagnitude: number;
+  x: number;
+  y: number;
+  prerequisiteSkillIds: string[];
+  isUnlocked: boolean;
+  icon: string;
+}
+
+export interface SkillTree {
+  id: string;
+  projectId: string;
+  name: string;
+  characterClass: string;
+  skills: SkillNode[];
+}
+
+// 12. Economy & Market Entities
+export interface MarketItem {
+  itemId: string;
+  name: string;
+  basePrice: number;
+  currentPrice: number;
+  supplyCount: number;
+  demandIndex: number; // 0.5 to 2.0
+  priceTrend: 'Rising' | 'Falling' | 'Stable';
+}
+
+// 13. Asset Library Entities
+export interface GameAsset {
+  id: string;
+  projectId: string;
+  name: string;
+  category: '2D Sprite' | '3D Model' | 'Texture' | 'Audio' | 'UI Element' | 'Particle' | 'Font';
+  fileFormat: string;
+  fileSizeBytes: number;
+  previewUrl?: string;
+  tags: string[];
+  version: string;
+  usageCount: number;
   createdAt: string;
 }
 
-export type TeamRole = 'Administrator' | 'ML Engineer' | 'AI Engineer' | 'Data Scientist' | 'Developer' | 'SRE' | 'Security Engineer' | 'Viewer';
+// 14. 2D ECS (Entity Component System) for Playtest
+export interface ECSTransformComponent {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  width: number;
+  height: number;
+}
 
+export interface ECSSpriteComponent {
+  colorHex: string;
+  label: string;
+  shape: 'rect' | 'circle';
+}
+
+export interface ECSHealthComponent {
+  current: number;
+  max: number;
+}
+
+export interface ECSEntity {
+  id: string;
+  name: string;
+  tag: 'Player' | 'NPC' | 'Enemy' | 'Collectible' | 'Obstacle' | 'Portal';
+  transform: ECSTransformComponent;
+  sprite: ECSSpriteComponent;
+  health?: ECSHealthComponent;
+  dialoguePrompt?: string;
+  isInteractable?: boolean;
+}
+
+// 15. QA, Bugs & Performance Profiler
+export interface TestCase {
+  id: string;
+  projectId: string;
+  category: 'Gameplay' | 'Physics' | 'AI Behavior' | 'Combat' | 'Quest Engine' | 'Save/Load' | 'Performance';
+  title: string;
+  description: string;
+  expectedResult: string;
+  actualResult: string;
+  status: 'PASSED' | 'FAILED' | 'PENDING' | 'BLOCKED';
+  executionDurationMs: number;
+}
+
+export interface BugReport {
+  id: string;
+  projectId: string;
+  title: string;
+  description: string;
+  severity: SeverityLevel;
+  status: BugStatus;
+  assignee: string;
+  sceneName: string;
+  reproductionSteps: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PerformanceSnapshot {
+  fps: number;
+  frameTimeMs: number;
+  cpuUsagePct: number;
+  memoryMb: number;
+  drawCalls: number;
+  activeEntitiesCount: number;
+  physicsTimeMs: number;
+  aiProcessingTimeMs: number;
+  renderTimeMs: number;
+  timestamp: string;
+}
+
+// 16. Build Pipeline & Releases
+export interface BuildPipelineJob {
+  id: string;
+  projectId: string;
+  targetPlatform: GamePlatform;
+  version: string;
+  status: BuildStatus;
+  progressPct: number;
+  currentStep: string;
+  durationSeconds: number;
+  logs: string[];
+  artifactSizeBytes?: number;
+  startedAt: string;
+  completedAt?: string;
+}
+
+export interface GameRelease {
+  id: string;
+  projectId: string;
+  version: string;
+  releaseTag: string;
+  status: 'Draft' | 'Testing' | 'Staging' | 'Published' | 'Archived';
+  changelogNotes: string[];
+  platformsSupported: GamePlatform[];
+  publishedAt?: string;
+  downloadCount: number;
+}
+
+// 17. Studio Team & Collaboration
 export interface TeamMember {
   id: string;
   name: string;
   email: string;
-  role: TeamRole;
-  avatarUrl: string;
-  status: 'Active' | 'Invited';
-  joinedAt: string;
+  role: 'Game Designer' | 'Gameplay Programmer' | 'AI Engineer' | 'Technical Artist' | 'Level Designer' | 'QA Engineer' | 'Producer';
+  assignedTasksCount: number;
+  avatarInitials: string;
+  onlineStatus: boolean;
 }
 
-export interface AuditEvent {
+export interface StudioTask {
   id: string;
-  timestamp: string;
-  userName: string;
-  userRole: string;
-  action: string; // e.g. "Model version created", "Deployment triggered"
-  resourceType: string;
-  resourceId: string;
-  details: string;
+  projectId: string;
+  title: string;
+  status: 'Todo' | 'In Progress' | 'Review' | 'Done';
+  priority: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+  assigneeId: string;
+  dueDate: string;
 }
 
-export interface SystemHealth {
-  status: 'Healthy' | 'Degraded' | 'Critical';
-  uptimePercentage: number;
-  activeModels: number;
-  runningExperiments: number;
-  datasetHealthPct: number;
-  avgLatencyMs: number;
-  throughputRps: number;
-  errorRatePct: number;
-  simulatedCostUsd: number;
-  activeAgents: number;
-  safetyScorePct: number;
+// 18. Game Design Document (GDD)
+export interface GameDesignDocument {
+  id: string;
+  projectId: string;
+  title: string;
+  executiveSummary: string;
+  targetAudience: string;
+  coreGameplayLoop: string;
+  narrativeOutline: string;
+  monetizationModel: string;
+  technicalRequirements: string[];
+  artDirectionNotes: string;
+  audioDirectives: string;
+  updatedAt: string;
 }

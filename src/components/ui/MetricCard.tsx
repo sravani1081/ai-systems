@@ -10,6 +10,7 @@ export interface MetricCardProps {
   isPositive?: boolean;
   icon?: LucideIcon;
   subtext?: string;
+  subtitle?: string;
   glow?: 'blue' | 'purple' | 'emerald' | 'rose' | 'none';
 }
 
@@ -20,8 +21,10 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   isPositive = true,
   icon: Icon,
   subtext,
+  subtitle,
   glow = 'blue',
 }) => {
+  const displaySubtext = subtitle || subtext;
   let glowClass = '';
   if (glow === 'blue') glowClass = 'neural-glow';
   else if (glow === 'purple') glowClass = 'neural-glow-accent';
@@ -55,7 +58,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
               {change}
             </span>
           )}
-          {subtext && <span className="text-xs text-slate-400">{subtext}</span>}
+          {displaySubtext && <span className="text-xs text-slate-400">{displaySubtext}</span>}
         </div>
       </div>
     </div>

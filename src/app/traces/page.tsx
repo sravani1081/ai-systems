@@ -65,7 +65,7 @@ export default function TracingVisualizerPage() {
           </div>
 
           <div className="space-y-4">
-            {selectedTrace.spans.map(span => {
+            {selectedTrace.spans.map((span: any) => {
               const widthPct = Math.max(10, Math.round((span.durationMs / selectedTrace.totalDurationMs) * 100));
               return (
                 <div key={span.id} className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">

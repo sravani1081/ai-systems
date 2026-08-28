@@ -4,116 +4,114 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
-  LayoutDashboard, Cpu, Play, Database, GitMerge, FlaskConical, Gauge, 
-  CheckSquare, MessageSquare, Bot, Workflow, BookOpen, Search, HardDrive, 
-  Rocket, Server, Zap, Activity, FileText, GitPullRequest, Bell, Shield, 
-  Lock, KeyRound, DollarSign, BarChart3, Users, BookMarked, Terminal, Settings 
+  LayoutDashboard, FolderKanban, Layers, Globe, Grid,
+  Sparkles, Users, MessageSquare, Scroll, Swords,
+  Zap, Package, Coins, BarChart3, Image as ImageIcon,
+  Volume2, Play, Bug, Activity, Boxes, Rocket,
+  FileText, Settings, UserCheck
 } from 'lucide-react';
 
-export const Sidebar: React.FC = () => {
+interface NavSection {
+  title: string;
+  items: { label: string; href: string; icon: React.ComponentType<{ className?: string }> }[];
+}
+
+const SECTIONS: NavSection[] = [
+  {
+    title: 'Core Studio',
+    items: [
+      { label: 'Dashboard', href: '/', icon: LayoutDashboard },
+      { label: 'Projects Hub', href: '/projects', icon: FolderKanban },
+    ],
+  },
+  {
+    title: 'World & Scene Editor',
+    items: [
+      { label: 'Scene Hierarchy', href: '/studio/scenes', icon: Layers },
+      { label: 'Procedural World', href: '/studio/world', icon: Globe },
+      { label: 'Level Designer', href: '/studio/levels', icon: Grid },
+    ],
+  },
+  {
+    title: 'AI Studio',
+    items: [
+      { label: 'AI Game Assistant', href: '/ai-studio/assistant', icon: Sparkles },
+      { label: 'NPC Generator', href: '/ai-studio/npc-generator', icon: Users },
+      { label: 'Behavior Trees', href: '/ai-studio/behavior-trees', icon: Zap },
+      { label: 'Dialogue Graph', href: '/ai-studio/dialogue', icon: MessageSquare },
+      { label: 'Quest Designer', href: '/ai-studio/quests', icon: Scroll },
+    ],
+  },
+  {
+    title: 'Gameplay Systems',
+    items: [
+      { label: 'Characters & Stats', href: '/gameplay/characters', icon: UserCheck },
+      { label: 'Combat Simulator', href: '/gameplay/combat', icon: Swords },
+      { label: 'Skill Trees', href: '/gameplay/skills', icon: Zap },
+      { label: 'Inventory & Items', href: '/gameplay/inventory', icon: Package },
+      { label: 'Economy & Market', href: '/gameplay/economy', icon: Coins },
+      { label: 'Balancing Lab', href: '/gameplay/balance', icon: BarChart3 },
+    ],
+  },
+  {
+    title: 'Assets & Media',
+    items: [
+      { label: 'Asset Library', href: '/assets/library', icon: ImageIcon },
+      { label: 'Texture & Sprites', href: '/assets/generator', icon: Boxes },
+      { label: 'Audio Synth Lab', href: '/assets/audio', icon: Volume2 },
+    ],
+  },
+  {
+    title: 'Playtest & Testing',
+    items: [
+      { label: 'Interactive Playtest', href: '/playtest', icon: Play },
+      { label: 'QA Test Cases', href: '/testing/qa', icon: Activity },
+      { label: 'Bug Tracker', href: '/testing/bugs', icon: Bug },
+      { label: 'Performance Profiler', href: '/testing/profiler', icon: Activity },
+    ],
+  },
+  {
+    title: 'Operations & DevOps',
+    items: [
+      { label: 'Game Analytics', href: '/analytics', icon: BarChart3 },
+      { label: 'Build Pipeline', href: '/builds', icon: Boxes },
+      { label: 'Releases', href: '/releases', icon: Rocket },
+      { label: 'Game Design Doc (GDD)', href: '/gdd', icon: FileText },
+      { label: 'Team & RBAC', href: '/team', icon: Users },
+      { label: 'Documentation', href: '/docs', icon: FileText },
+      { label: 'Settings & Backup', href: '/settings', icon: Settings },
+    ],
+  },
+];
+
+export function Sidebar() {
   const pathname = usePathname();
 
-  const sections = [
-    {
-      title: 'CORE OPERATIONS',
-      items: [
-        { label: 'Dashboard', href: '/', icon: LayoutDashboard },
-        { label: 'Model Registry', href: '/models', icon: Cpu },
-        { label: 'Model Playground', href: '/playground', icon: Play },
-        { label: 'Datasets Catalog', href: '/datasets', icon: Database },
-        { label: 'Data Pipelines', href: '/pipelines', icon: GitMerge },
-      ],
-    },
-    {
-      title: 'TRAINING & EVALUATION',
-      items: [
-        { label: 'Experiments', href: '/experiments', icon: FlaskConical },
-        { label: 'Training Simulator', href: '/training', icon: Gauge },
-        { label: 'Model Evaluation', href: '/evaluation', icon: CheckSquare },
-        { label: 'Prompts Library', href: '/prompts', icon: MessageSquare },
-      ],
-    },
-    {
-      title: 'AGENTS & WORKFLOWS',
-      items: [
-        { label: 'AI Agents', href: '/agents', icon: Bot },
-        { label: 'AI Workflows', href: '/workflows', icon: Workflow },
-      ],
-    },
-    {
-      title: 'RAG & VECTOR STORE',
-      items: [
-        { label: 'Knowledge Base', href: '/knowledge', icon: BookOpen },
-        { label: 'RAG Pipeline', href: '/rag', icon: Search },
-        { label: 'Vector Search', href: '/vector-search', icon: HardDrive },
-      ],
-    },
-    {
-      title: 'DEPLOYMENT & INFERENCE',
-      items: [
-        { label: 'Deployments', href: '/deployments', icon: Rocket },
-        { label: 'Endpoints', href: '/endpoints', icon: Server },
-        { label: 'Inference Logs', href: '/inference', icon: Zap },
-      ],
-    },
-    {
-      title: 'OBSERVABILITY',
-      items: [
-        { label: 'Monitoring & Drift', href: '/monitoring', icon: Activity },
-        { label: 'Execution Logs', href: '/logs', icon: FileText },
-        { label: 'Tracing Visualizer', href: '/traces', icon: GitPullRequest },
-        { label: 'Alert Rules', href: '/alerts', icon: Bell },
-      ],
-    },
-    {
-      title: 'SAFETY & SECURITY',
-      items: [
-        { label: 'AI Safety', href: '/safety', icon: Shield },
-        { label: 'Guardrails Config', href: '/guardrails', icon: Lock },
-        { label: 'AI Security', href: '/security', icon: KeyRound },
-        { label: 'Feature Flags', href: '/feature-flags', icon: Zap },
-      ],
-    },
-    {
-      title: 'ANALYTICS & ADMIN',
-      items: [
-        { label: 'Cost Analytics', href: '/analytics/cost', icon: DollarSign },
-        { label: 'Usage Analytics', href: '/analytics/usage', icon: BarChart3 },
-        { label: 'AI Projects', href: '/projects', icon: Workflow },
-        { label: 'Team & RBAC', href: '/team', icon: Users },
-        { label: 'API Specs', href: '/api-docs', icon: BookMarked },
-        { label: 'Platform Docs', href: '/docs', icon: BookOpen },
-        { label: 'Terminal CLI', href: '/terminal', icon: Terminal },
-        { label: 'System Settings', href: '/settings', icon: Settings },
-      ],
-    },
-  ];
-
   return (
-    <aside className="w-64 border-r border-slate-800 bg-slate-950/90 flex flex-col h-[calc(100vh-4rem)] sticky top-16 overflow-y-auto no-scrollbar">
-      <div className="p-4 space-y-6">
-        {sections.map((group, gIdx) => (
-          <div key={gIdx}>
-            <h3 className="text-[10px] font-bold text-slate-400 tracking-wider uppercase px-3 mb-2">
-              {group.title}
+    <aside className="w-64 border-r border-slate-800 bg-[#090d16] flex flex-col shrink-0 min-h-[calc(100vh-3.5rem)] select-none">
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin scrollbar-thumb-slate-800">
+        {SECTIONS.map(section => (
+          <div key={section.title} className="space-y-1">
+            <h3 className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              {section.title}
             </h3>
-            <div className="space-y-0.5">
-              {group.items.map(item => {
+            <div className="space-y-0.5 pt-1">
+              {section.items.map(item => {
                 const Icon = item.icon;
-                const isActive = pathname === item.href || (item.href !== '/' && pathname?.startsWith(item.href));
+                const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
 
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all ${
+                    className={`flex items-center gap-2.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
                       isActive
-                        ? 'bg-blue-500/10 text-blue-400 border border-blue-500/30 neural-glow font-semibold'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                        ? 'bg-gradient-to-r from-purple-950/80 to-indigo-950/80 text-purple-200 border border-purple-800/60 shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-blue-400' : 'text-slate-400'}`} />
-                    <span>{item.label}</span>
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-purple-400' : 'text-slate-500'}`} />
+                    <span className="truncate">{item.label}</span>
                   </Link>
                 );
               })}
@@ -123,4 +121,4 @@ export const Sidebar: React.FC = () => {
       </div>
     </aside>
   );
-};
+}

@@ -102,7 +102,7 @@ export default function DatasetDetailPage() {
           <div className="glass-panel p-6 rounded-2xl space-y-4">
             <h3 className="text-base font-semibold text-white">Feature Statistics Overview</h3>
             <div className="divide-y divide-slate-800 text-xs">
-              {ver.featureStats.map(f => (
+              {dataset.features?.map((f: any) => (
                 <div key={f.name} className="py-2.5 flex justify-between items-center">
                   <div>
                     <span className="font-mono font-bold text-slate-200">{f.name}</span>

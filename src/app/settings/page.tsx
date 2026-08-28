@@ -1,112 +1,112 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Settings, Download, Upload, RotateCcw, ShieldCheck, Database, Check } from 'lucide-react';
+import { Settings, Download, Upload, RotateCcw, ShieldCheck, Check, Database } from 'lucide-react';
 import { useStore } from '../../hooks/useStore';
-import { useToast } from '../../hooks/useToast';
 import { Badge } from '../../components/ui/Badge';
 
 export default function SettingsPage() {
   const store = useStore();
-  const { toast } = useToast();
-  const [importJson, setImportJson] = useState('');
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [resetSuccess, setResetSuccess] = useState(false);
 
-  const handleExport = () => {
-    const jsonStr = store.exportStateAsJSON();
-    const blob = new Blob([jsonStr], { type: 'application/json' });
+  const handleExportBackup = () => {
+    const data = {
+      activeProjectId: store.activeProjectId,
+      projects: store.projects,
+      scenes: store.scenes,
+      worldMaps: store.worldMaps,
+      levels: store.levels,
+      characters: store.characters,
+      npcs: store.npcs,
+      behaviorTrees: store.behaviorTrees,
+      dialogueGraphs: store.dialogueGraphs,
+      quests: store.quests,
+      items: store.items,
+      marketItems: store.marketItems,
+      assets: store.assets,
+      testCases: store.testCases,
+      bugs: store.bugs,
+      builds: store.builds,
+      releases: store.releases,
+      teamMembers: store.teamMembers,
+      tasks: store.tasks,
+      gdds: store.gdds,
+      exportedAt: new Date().toISOString(),
+    };
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `aiengine-backup-${Date.now()}.json`;
+    a.download = `gameflow-backup-${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    toast('success', 'Backup Exported', 'Local platform state downloaded as JSON.');
+
+    setDownloadSuccess(true);
+    setTimeout(() => setDownloadSuccess(false), 2500);
   };
 
-  const handleImport = () => {
-    if (!importJson.trim()) return;
-    const ok = store.importStateFromJSON(importJson);
-    if (ok) {
-      toast('success', 'State Imported', 'Restored platform data from JSON payload.');
-      setImportJson('');
-    } else {
-      toast('error', 'Import Failed', 'Invalid JSON structure or version mismatch.');
-    }
-  };
-
-  const handleReset = () => {
-    if (confirm('Are you sure you want to reset all platform data to initial seed defaults?')) {
-      store.resetToSeeds();
-      toast('warning', 'Data Reset', 'Restored default seed models, datasets, and agents.');
+  const handleResetSeeds = () => {
+    if (confirm('Are you sure you want to restore default seed project datasets?')) {
+      store.resetSeedData();
+      setResetSuccess(true);
+      setTimeout(() => setResetSuccess(false), 2500);
     }
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300 max-w-4xl">
+    <div className="space-y-6 animate-in fade-in duration-300">
       {/* Header */}
-      <div className="border-b border-slate-800 pb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
-          <Settings className="w-6 h-6 text-slate-300" />
-          System Settings & Local Data Persistence
-        </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Export local IndexedDB state as JSON, restore previous backups, or reset seed data.
-        </p>
-      </div>
-
-      <div className="space-y-6">
-        {/* Export JSON */}
-        <div className="glass-panel p-6 rounded-2xl space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-base font-bold text-white">Export Platform State</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Download all models, datasets, prompts, and agents as JSON backup.</p>
-            </div>
-            <button
-              onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-xl shadow-lg neural-glow transition-all"
-            >
-              <Download className="w-4 h-4" />
-              Download JSON State
-            </button>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
+            <Settings className="w-6 h-6 text-purple-400" />
+            Studio Settings & Local Persistence
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Export JSON backups, restore project databases, and manage local storage caching.
+          </p>
         </div>
 
-        {/* Import JSON */}
-        <div className="glass-panel p-6 rounded-2xl space-y-4">
-          <h3 className="text-base font-bold text-white">Import Backup JSON Payload</h3>
-          <textarea
-            rows={4}
-            value={importJson}
-            onChange={e => setImportJson(e.target.value)}
-            placeholder="Paste exported JSON state payload here..."
-            className="w-full bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-xl p-3 text-xs text-slate-100 font-mono outline-none resize-none"
-          />
+        <Badge variant="success">Local-First Architecture</Badge>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+        {/* Export Card */}
+        <div className="p-6 rounded-xl bg-slate-900 border border-slate-800 space-y-4">
+          <div className="flex items-center gap-2.5 text-white font-bold text-sm">
+            <Database className="w-4 h-4 text-purple-400" />
+            Export Project Database (JSON)
+          </div>
+          <p className="text-slate-400 leading-relaxed">
+            Download your full GameFlow state including scenes, procedural worlds, dialogue trees, character stats, and bug tracker history as a standalone JSON backup file.
+          </p>
           <button
-            onClick={handleImport}
-            disabled={!importJson.trim()}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-medium text-xs rounded-xl shadow-lg neural-glow-accent transition-all"
+            onClick={handleExportBackup}
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-lg font-bold transition-all shadow-md shadow-purple-500/20"
           >
-            <Upload className="w-4 h-4" />
-            Import JSON State
+            {downloadSuccess ? <Check className="w-4 h-4 text-emerald-300" /> : <Download className="w-4 h-4" />}
+            {downloadSuccess ? 'Backup Downloaded!' : 'Export JSON Backup'}
           </button>
         </div>
 
-        {/* Reset */}
-        <div className="glass-panel p-6 rounded-2xl space-y-3 border-rose-500/30">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-base font-bold text-rose-400">Reset System to Seed Defaults</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Clears local storage and regenerates initial seed data.</p>
-            </div>
-            <button
-              onClick={handleReset}
-              className="flex items-center gap-2 px-4 py-2 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 font-medium text-xs rounded-xl transition-all"
-            >
-              <RotateCcw className="w-4 h-4" />
-              Reset All Seeds
-            </button>
+        {/* Reset Card */}
+        <div className="p-6 rounded-xl bg-slate-900 border border-slate-800 space-y-4">
+          <div className="flex items-center gap-2.5 text-white font-bold text-sm">
+            <RotateCcw className="w-4 h-4 text-rose-400" />
+            Restore Initial Demo Seeds
           </div>
+          <p className="text-slate-400 leading-relaxed">
+            Reset the in-memory and local storage database back to the default pre-populated GameFlow projects (Eldoria RPG, Neon Grid, Pixel Realm).
+          </p>
+          <button
+            onClick={handleResetSeeds}
+            className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-rose-900 text-rose-300 hover:text-white border border-rose-800/40 rounded-lg font-bold transition-all"
+          >
+            <RotateCcw className="w-4 h-4" />
+            {resetSuccess ? 'Restored Seeds!' : 'Reset to Default Seeds'}
+          </button>
         </div>
       </div>
     </div>

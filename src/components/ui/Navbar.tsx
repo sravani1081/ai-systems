@@ -3,121 +3,135 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { 
-  Cpu, Search, Terminal, Download, ShieldCheck, User, Bell, ChevronDown, Check 
+  Gamepad2, Search, Sparkles, CheckCircle2, ChevronDown, 
+  FolderKanban, Bell, ShieldCheck, Download, Plus
 } from 'lucide-react';
 import { useStore } from '../../hooks/useStore';
-import { useToast } from '../../hooks/useToast';
+import { Badge } from './Badge';
 
-export const Navbar: React.FC = () => {
+export function Navbar() {
   const store = useStore();
-  const { toast } = useToast();
-  const [profileOpen, setProfileOpen] = useState(false);
-
-  const handleExportJSON = () => {
-    const jsonStr = store.exportStateAsJSON();
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `aiengine-backup-${Date.now()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast('success', 'Backup Exported', 'Local demo state saved as JSON file.');
-  };
+  const activeProject = store.getActiveProject();
+  const [showProjectDropdown, setShowProjectDropdown] = useState(false);
 
   return (
-    <header className="h-16 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40 flex items-center justify-between px-6">
-      {/* Brand & Identity */}
-      <div className="flex items-center gap-4">
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg neural-glow transition-transform group-hover:scale-105">
-            <Cpu className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <span className="font-bold tracking-tight text-white text-base">AIEngine <span className="text-blue-400">Systems</span></span>
-            <span className="block text-[10px] text-slate-400 tracking-wider font-mono uppercase">Control Plane v2.4</span>
-          </div>
-        </Link>
-
-        {/* Local Demo Pill */}
-        <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold glow-emerald">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>Local Demo Mode</span>
-        </div>
-      </div>
-
-      {/* Global Search & Command Palette Trigger */}
-      <div className="flex-1 max-w-md mx-6 hidden sm:block">
-        <button
-          onClick={() => {
-            const event = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true });
-            window.dispatchEvent(event);
-          }}
-          className="w-full flex items-center justify-between px-4 py-2 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-blue-500/50 text-slate-400 hover:text-slate-200 text-xs transition-all shadow-inner"
-        >
-          <div className="flex items-center gap-2">
-            <Search className="w-4 h-4 text-blue-400" />
-            <span>Search models, datasets, agents...</span>
-          </div>
-          <kbd className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-300 border border-slate-700">
-            Ctrl + K
-          </kbd>
-        </button>
-      </div>
-
-      {/* Quick Action Buttons & Profile */}
-      <div className="flex items-center gap-3">
-        <Link
-          href="/terminal"
-          className="p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition-colors"
-          title="Open Terminal CLI"
-        >
-          <Terminal className="w-4 h-4 text-blue-400" />
-        </Link>
-
-        <button
-          onClick={handleExportJSON}
-          className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-900 border border-slate-800 hover:border-blue-500/40 text-slate-300 hover:text-white rounded-xl transition-all"
-        >
-          <Download className="w-3.5 h-3.5 text-blue-400" />
-          <span>Export State</span>
-        </button>
-
-        {/* Profile Menu */}
-        <div className="relative">
-          <button
-            onClick={() => setProfileOpen(!profileOpen)}
-            className="flex items-center gap-2 p-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-colors"
-          >
-            <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-xs">
-              SC
+    <header className="sticky top-0 z-40 w-full border-b border-slate-800 bg-[#090d16]/90 backdrop-blur-md">
+      <div className="flex h-14 items-center justify-between px-4 lg:px-6">
+        {/* Left: Brand & Project Switcher */}
+        <div className="flex items-center gap-6">
+          <Link href="/" className="flex items-center gap-2.5 font-bold text-white tracking-tight">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 shadow-lg shadow-purple-500/20">
+              <Gamepad2 className="h-5 w-5 text-white" />
             </div>
-            <span className="hidden xl:block text-xs font-medium text-slate-200">Sarah Chen</span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-          </button>
+            <div className="flex flex-col">
+              <span className="text-base font-extrabold tracking-wider bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
+                GAMEFLOW
+              </span>
+              <span className="text-[10px] font-mono tracking-widest text-purple-400 -mt-1 font-semibold">
+                AI GAME STUDIO
+              </span>
+            </div>
+          </Link>
 
-          {profileOpen && (
-            <div className="absolute right-0 mt-2 w-56 glass-panel rounded-2xl border border-slate-800 shadow-2xl p-2 z-50 text-xs animate-in fade-in duration-100">
-              <div className="p-3 border-b border-slate-800 mb-1">
-                <p className="font-semibold text-white">Sarah Chen</p>
-                <p className="text-slate-400 text-[11px]">sarah.chen@aiengine.internal</p>
-                <span className="inline-block mt-1.5 px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-semibold text-[10px]">
-                  Role: ML Engineer
-                </span>
+          {/* Project Switcher Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setShowProjectDropdown(!showProjectDropdown)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-900/80 border border-slate-700/70 hover:border-purple-500/50 transition-all text-xs text-slate-200"
+            >
+              <FolderKanban className="w-3.5 h-3.5 text-purple-400" />
+              <span className="font-semibold max-w-[140px] truncate">{activeProject?.name || 'Select Project'}</span>
+              <Badge variant="purple">{activeProject?.genre || 'RPG'}</Badge>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 ml-1" />
+            </button>
+
+            {showProjectDropdown && (
+              <div className="absolute left-0 mt-1.5 w-64 rounded-lg bg-slate-900 border border-slate-800 shadow-2xl z-50 p-2 space-y-1">
+                <div className="text-[11px] font-semibold text-slate-400 px-2 py-1 uppercase tracking-wider">
+                  Active Projects
+                </div>
+                {store.projects.map(p => (
+                  <button
+                    key={p.id}
+                    onClick={() => {
+                      store.setActiveProject(p.id);
+                      setShowProjectDropdown(false);
+                    }}
+                    className={`w-full text-left px-2.5 py-2 rounded-md flex items-center justify-between text-xs transition-colors ${
+                      p.id === activeProject?.id ? 'bg-purple-950/60 text-purple-200 border border-purple-800/60' : 'text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    <div>
+                      <div className="font-medium text-slate-100">{p.name}</div>
+                      <div className="text-[10px] text-slate-400">{p.genre} • {p.version}</div>
+                    </div>
+                    {p.id === activeProject?.id && <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />}
+                  </button>
+                ))}
+                <div className="pt-2 border-t border-slate-800">
+                  <Link
+                    href="/projects/new"
+                    onClick={() => setShowProjectDropdown(false)}
+                    className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-md bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    New Game Project
+                  </Link>
+                </div>
               </div>
-              <Link href="/team" onClick={() => setProfileOpen(false)} className="block p-2 rounded-lg hover:bg-slate-800 text-slate-300">
-                Team & Permissions
-              </Link>
-              <Link href="/projects" onClick={() => setProfileOpen(false)} className="block p-2 rounded-lg hover:bg-slate-800 text-slate-300">
-                AI Projects
-              </Link>
-              <Link href="/settings" onClick={() => setProfileOpen(false)} className="block p-2 rounded-lg hover:bg-slate-800 text-slate-300">
-                System Settings
-              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* Center: Global Search & Shortcuts */}
+        <div className="hidden md:flex items-center gap-2 flex-1 max-w-md mx-8">
+          <div className="relative w-full">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              readOnly
+              onClick={() => {
+                const event = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true });
+                document.dispatchEvent(event);
+              }}
+              placeholder="Search assets, NPCs, quests, levels... (Ctrl + K)"
+              className="w-full h-9 pl-9 pr-12 rounded-lg bg-slate-900/60 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 cursor-pointer hover:border-slate-700 transition-colors"
+            />
+            <kbd className="absolute right-2.5 top-2 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-slate-400 font-mono">
+              Ctrl+K
+            </kbd>
+          </div>
+        </div>
+
+        {/* Right: Mode Badges, Save Indicator & Profile */}
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2">
+            <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-[11px] font-mono text-emerald-400 font-semibold">Local Demo Mode</span>
+          </div>
+
+          <div className="h-4 w-px bg-slate-800 hidden sm:block" />
+
+          <Badge variant="success" className="hidden lg:inline-flex gap-1 items-center">
+            <ShieldCheck className="w-3 h-3" />
+            Zero Secret Keys
+          </Badge>
+
+          <Link
+            href="/settings"
+            className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800/60 transition-colors"
+            title="Export Local State Backup"
+          >
+            <Download className="w-4 h-4" />
+          </Link>
+
+          <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-xs text-white border border-purple-400/30">
+              AV
             </div>
-          )}
+          </div>
         </div>
       </div>
     </header>
   );
-};
+}

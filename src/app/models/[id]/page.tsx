@@ -183,18 +183,18 @@ export default function ModelDetailPage() {
               <thead>
                 <tr>
                   <th className="p-2 text-slate-500 font-mono">Actual \ Pred</th>
-                  {currentVer.confusionMatrix.labels.map(lbl => (
+                  {currentVer.confusionMatrix.labels.map((lbl: any) => (
                     <th key={lbl} className="p-3 font-semibold text-slate-300">{lbl}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {currentVer.confusionMatrix.matrix.map((row, rIdx) => (
+                {currentVer.confusionMatrix.matrix.map((row: any[], rIdx: number) => (
                   <tr key={rIdx}>
                     <td className="p-3 font-semibold text-slate-300 text-left">
                       {currentVer.confusionMatrix?.labels[rIdx]}
                     </td>
-                    {row.map((val, cIdx) => {
+                    {row.map((val: any, cIdx: number) => {
                       const isDiagonal = rIdx === cIdx;
                       const bg = isDiagonal ? 'bg-blue-600/30 text-blue-300 font-bold border border-blue-500/40' : 'bg-slate-900 text-slate-400';
                       return (
@@ -216,7 +216,7 @@ export default function ModelDetailPage() {
         <div className="glass-panel p-6 rounded-2xl space-y-6">
           <h3 className="text-base font-semibold text-white">Feature Importance Weights</h3>
           <div className="space-y-4 max-w-xl">
-            {currentVer.featureImportances.map(f => (
+            {currentVer.featureImportances.map((f: any) => (
               <div key={f.feature} className="space-y-1">
                 <div className="flex justify-between text-xs font-mono">
                   <span className="text-slate-300">{f.feature}</span>
@@ -236,7 +236,7 @@ export default function ModelDetailPage() {
         <div className="glass-panel p-6 rounded-2xl space-y-4">
           <h3 className="text-base font-semibold text-white">Version History</h3>
           <div className="space-y-3">
-            {model.versions.map(v => (
+            {model.versions.map((v: any) => (
               <div key={v.id} className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
                 <div>
                   <span className="text-sm font-bold text-blue-400 font-mono">Version {v.version}</span>
