@@ -35,8 +35,16 @@ export class AppStore {
   public safetyEvents: SafetyEvent[] = [];
 
   private constructor() {
+    this.seedInitialData();
     if (typeof window !== 'undefined') {
-      this.loadFromStorage();
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          this.loadFromStorage();
+        }
+      } catch (e) {
+        // localStorage not available
+      }
     }
   }
 
