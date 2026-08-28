@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Next.js build outputs
+.next/
+out/
+build/
+dist/
+
+# Test coverage
+coverage/
+
+# IDE & OS
+.DS_Store
+*.log
